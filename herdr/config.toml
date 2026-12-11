@@ -103,7 +103,7 @@ row_gap = 1
 # claude はタブの名前を太字で先に出し、ワークスペースは色を変え、2行目に claude が出しているターミナルタイトルを出す
 # prefix+m で見張っているかも足す
 [ui.sidebar.agents.rows_by_agent]
-claude = [["state_icon", { token = "tab", bold = true }, { token = "workspace", fg = "cyan" }, "$monitor"], ["terminal_title_stripped"]]
+claude = [["state_icon", { token = "tab", bold = true }, { token = "workspace", fg = "#8be9fd" }, "$monitor"], ["terminal_title_stripped"]]
 
 # 通知は herdr 画面内トーストで出す (SSH 先の system 通知は手元に届かないため)
 [ui.toast]
