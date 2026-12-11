@@ -2,8 +2,9 @@
 # agents の欄に、何を待っているか (判断待ち、送信直前) と、待たせている時間を出す
 # start は待ち始めた時刻と種類を入れ、stop は消し、tick は全部のペインの待たせている時間を入れ直す
 # start で種類 (判断待ち、送信直前) を入れるときは、prefix+d で隠していても agents の欄に戻す
-# tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、送信直前、判断待ち、ほかの順で、同じ中は優先度の順
+# tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、送信直前、判断待ち、ほか、相手待ちの順で、同じ中は優先度の順
 # tick は、herdr を起動し直して消えた優先度を agent-priority.json から戻し、優先度が高で止まって 10 分たったものと、そのあと 30 分ごとに知らせる
+#   相手待ちは、ユーザーがすることがないので知らせない
 # 使い方 agent-waiting.sh start [種類] | stop | tick
 
 herdr_bin=${HERDR_BIN_PATH:-herdr}
@@ -45,12 +46,13 @@ tick)
                 waited="$(( waited_minutes / 60 ))時間"
             fi
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-waiting --token waited="$waited" >/dev/null
-            if [ "$priority" = 🔴高 ] && [ "$waited_minutes" -ge 10 ] && [ $(( (waited_minutes - 10) % 30 )) -eq 0 ]; then
+            if [ "$priority" = 🔴高 ] && [ "$kind" != 相手待ち ] && [ "$waited_minutes" -ge 10 ] && [ $(( (waited_minutes - 10) % 30 )) -eq 0 ]; then
                 tab_label=$("$herdr_bin" tab get "$agent_tab_id" | jq -r '.result.tab.label')
                 "$herdr_bin" notification show "優先度が高のタスクが${waited}止まっている" --body "$tab_label" >/dev/null
             fi
         fi
         case "$priority-$kind" in
+        *-相手待ち) rank_group=4 ;;
         🔴高-*) rank_group=0 ;;
         *-送信直前) rank_group=1 ;;
         *-判断待ち) rank_group=2 ;;
