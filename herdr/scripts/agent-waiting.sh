@@ -1,6 +1,7 @@
 #!/bin/sh
 # agents の欄に、何を待っているか (判断待ち、送信直前) と、待たせている時間を出す
 # start は待ち始めた時刻と種類を入れ、stop は消し、tick は全部のペインの待たせている時間を入れ直す
+# start で種類 (判断待ち、送信直前) を入れるときは、prefix+d で隠していても agents の欄に戻す
 # tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、送信直前、判断待ち、ほかの順で、同じ中は優先度の順
 # tick は、herdr を起動し直して消えた優先度を agent-priority.json から戻し、優先度が高で止まって 10 分たったものと、そのあと 30 分ごとに知らせる
 # 使い方 agent-waiting.sh start [種類] | stop | tick
@@ -17,6 +18,7 @@ start)
     fi
     if [ -n "$2" ]; then
         "$herdr_bin" pane report-metadata "$pane_id" --source agent-waiting --token kind="$2" >/dev/null
+        "$(dirname "$0")/agent-done.sh" clear "$pane_id" >/dev/null
     fi
     ;;
 stop)
