@@ -101,9 +101,10 @@ status_indicators = "symbols"
 row_gap = 1
 
 # claude はタブの名前を太字で先に出し、ワークスペースは色を変え、2行目に claude が出しているターミナルタイトルを出す
+# 2行目の先頭には、何を待っているか (判断待ち、送信直前) と待たせている時間 (agent-waiting.sh) を出す
 # prefix+m で見張っているかも足す
 [ui.sidebar.agents.rows_by_agent]
-claude = [["state_icon", { token = "tab", fg = "#f8f8f2", bold = true }, { token = "workspace", fg = "#8be9fd" }, "$monitor"], [{ token = "terminal_title_stripped", fg = "#f8f8f2" }]]
+claude = [["state_icon", { token = "tab", fg = "#f8f8f2", bold = true }, { token = "workspace", fg = "#8be9fd" }, "$monitor"], [{ token = "$kind", fg = "#ff79c6", bold = true }, { token = "$waited", fg = "#f1fa8c" }, { token = "terminal_title_stripped", fg = "#f8f8f2" }]]
 
 # 通知は herdr 画面内トーストで出す (SSH 先の system 通知は手元に届かないため)
 [ui.toast]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# agents の欄を、自分を待っている agent だけにして、待たせている順に並べる
+# agents の欄を、自分を待っている agent だけにして、待たせている順 (agent-waiting.sh の since) に並べる
 # mark は今のペインに片付けたしるしを付けて agents の欄から隠し、clear はしるしを消して戻す
 # 使い方 agent-done.sh mark|clear [ペインの ID]
 
@@ -14,5 +14,5 @@ fi
 
 # 許可待ちと、答え終わってまだ見ていないものは、しるしがあっても出す
 # 答え終わってもう見たものは、しるしがないときだけ出す
-printf '%s\n' '{"id":"agent-done","method":"agent.view.set","params":{"source":"agent-done","label":"waiting","filter":{"op":"any","filters":[{"op":"in","field":"status","values":["blocked","done"]},{"op":"all","filters":[{"op":"eq","field":"status","value":"idle"},{"op":"not","filter":{"op":"exists","field":{"token":"done"}}}]}]},"sort":[{"field":"attention","order":"desc"},{"field":"state_change_seq","order":"asc"}]}}' |
+printf '%s\n' '{"id":"agent-done","method":"agent.view.set","params":{"source":"agent-done","label":"waiting","filter":{"op":"any","filters":[{"op":"in","field":"status","values":["blocked","done"]},{"op":"all","filters":[{"op":"eq","field":"status","value":"idle"},{"op":"not","filter":{"op":"exists","field":{"token":"done"}}}]}]},"sort":[{"field":"attention","order":"desc"},{"field":{"token":"since"},"order":"asc"},{"field":"state_change_seq","order":"asc"}]}}' |
   socat -t 2 - "UNIX-CONNECT:${HERDR_SOCKET_PATH:-$HOME/.config/herdr/herdr.sock}"
