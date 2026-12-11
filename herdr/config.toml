@@ -78,6 +78,13 @@ key = "prefix+d"
 type = "shell"
 command = "~/dotfiles/herdr/scripts/agent-done.sh mark"
 
+# 今のペインの agent の仕事の優先度を、なし、高、中、低の順に切りかえる
+# 高は agents の欄の一番上に出し続け、止まって 10 分たつと知らせる (agent-waiting.sh)
+[[keys.command]]
+key = "prefix+p"
+type = "shell"
+command = "~/dotfiles/herdr/scripts/agent-done.sh priority"
+
 [terminal]
 # 分割時に元ペインの作業ディレクトリを引き継ぐ
 new_cwd = "follow"
@@ -101,10 +108,11 @@ status_indicators = "symbols"
 row_gap = 1
 
 # claude はタブの名前 (claude のセッション名) を太字で出す
+# タブの名前の前に、prefix+p で付けた仕事の優先度を出す
 # 2行目には、何を待っているか (判断待ち、送信直前) と待たせている時間 (agent-waiting.sh) を出す
 # prefix+m で見張っているかも足す
 [ui.sidebar.agents.rows_by_agent]
-claude = [["state_icon", { token = "tab", fg = "#f8f8f2", bold = true }, "$monitor"], [{ token = "$kind", fg = "#ff79c6", bold = true }, { token = "$waited", fg = "#f1fa8c" }]]
+claude = [["state_icon", { token = "$priority", bold = true }, { token = "tab", fg = "#f8f8f2", bold = true }, "$monitor"], [{ token = "$kind", fg = "#ff79c6", bold = true }, { token = "$waited", fg = "#f1fa8c" }]]
 
 # 通知は herdr 画面内トーストで出す (SSH 先の system 通知は手元に届かないため)
 [ui.toast]
