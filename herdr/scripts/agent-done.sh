@@ -1,14 +1,16 @@
 #!/bin/sh
 # agents の欄を、自分を待っている agent だけにして、待たせている順 (agent-waiting.sh の since) に並べる
 # mark は今のペインに片付けたしるしを付けて agents の欄から隠し、clear はしるしを消して戻す
-# 使い方 agent-done.sh mark|clear [ペインの ID]
+# view は絞りこみと並べ方だけを入れ直す。herdr を起動し直すと外れるので、cron で1分ごとに動かす
+# 使い方 agent-done.sh mark|clear|view [ペインの ID]
 
 pane_id=${2:-${HERDR_ACTIVE_PANE_ID:-$HERDR_PANE_ID}}
-[ -n "$pane_id" ] || exit 0
 
 if [ "$1" = mark ]; then
+    [ -n "$pane_id" ] || exit 0
     "${HERDR_BIN_PATH:-herdr}" pane report-metadata "$pane_id" --source agent-done --token done=1 >/dev/null
-else
+elif [ "$1" = clear ]; then
+    [ -n "$pane_id" ] || exit 0
     "${HERDR_BIN_PATH:-herdr}" pane report-metadata "$pane_id" --source agent-done --clear-token done >/dev/null
 fi
 
