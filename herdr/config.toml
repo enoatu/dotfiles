@@ -96,10 +96,14 @@ mouse_scroll_lines = 4
 agent_panel_sort = "priority"
 status_indicators = "symbols"
 
-# claude はタブの名前を太字で先に出し、2行目に claude が出しているターミナルタイトルを出す
+# agent ごとに1行空けて、どこからどこまでが1つかを見分けやすくする
+[ui.sidebar.agents]
+row_gap = 1
+
+# claude はタブの名前を太字で先に出し、ワークスペースは色を変え、2行目に claude が出しているターミナルタイトルを出す
 # prefix+m で見張っているかも足す
 [ui.sidebar.agents.rows_by_agent]
-claude = [["state_icon", { token = "tab", bold = true }, "workspace", "$monitor"], ["terminal_title_stripped"]]
+claude = [["state_icon", { token = "tab", bold = true }, { token = "workspace", fg = "cyan" }, "$monitor"], ["terminal_title_stripped"]]
 
 # 通知は herdr 画面内トーストで出す (SSH 先の system 通知は手元に届かないため)
 [ui.toast]
