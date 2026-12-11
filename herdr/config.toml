@@ -72,6 +72,12 @@ command = "~/dotfiles/herdr/scripts/monitor-pane-notify.sh"
 width = "80%"
 height = "60%"
 
+# 今のペインの agent を片付けたことにして、agents の欄から隠す
+[[keys.command]]
+key = "prefix+d"
+type = "shell"
+command = "~/dotfiles/herdr/scripts/agent-done.sh mark"
+
 [terminal]
 # 分割時に元ペインの作業ディレクトリを引き継ぐ
 new_cwd = "follow"
