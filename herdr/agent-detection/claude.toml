@@ -5,6 +5,14 @@ updated_at = "2026-10-11T00:00:00Z"
 aliases = ["claude-code"]
 
 [[rules]]
+id = "compacting_keep_state"
+state = "unknown"
+priority = 1200
+region = "bottom_non_empty_lines(12)"
+skip_state_update = true
+line_regex = ['^\s*\S\s+Compacting conversation…']
+
+[[rules]]
 id = "osc_title_working"
 state = "working"
 priority = 1100
