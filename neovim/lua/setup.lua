@@ -602,7 +602,11 @@ require("lazy").setup({
             build = "yarn install --frozen-lockfile",
             lazy = false,
             init = function()
-                -- vim.g.coc_node_path = node_path
+                -- coc.nvim は mise の node 22 で動いていたので、ふだん使う node を上げても 22 のままにする
+                local coc_node_bin = vim.fn.expand("~/.local/share/mise/installs/node/22.10.0/bin/node")
+                if vim.fn.executable(coc_node_bin) == 1 then
+                    vim.g.coc_node_path = coc_node_bin
+                end
                 -- インストール時実行
                 -- call coc#util#install()
                 -- coc-snippets を使用する場合は以下実行

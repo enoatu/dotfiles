@@ -6,7 +6,8 @@ gcloud = "latest"
 go = "latest"
 java = "21"
 mc = "latest"
-node = "22.10.0"
+# 先頭の 24 をふだん使い、coc.nvim は 22 で動かす
+node = ["24.24.0", "22.10.0"]
 python = "3.12.11"
 rclone = "latest"
 rust = "1.84.0"
