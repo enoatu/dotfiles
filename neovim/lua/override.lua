@@ -101,7 +101,23 @@ vim.opt.wrap = true
 
 
 -- Disable
-vim.keymap.set({ "i", "n" }, "<esc>", "<esc>", { desc = "Escape and clear hlsearch" })
+vim.keymap.set("i", "<esc>", "<esc>", { desc = "Escape and clear hlsearch" })
+
+-- マルチカーソル
+-- 以下をjson化する手順
+-- 1. 選択して /\v\S+ ですべての単語にカーソルを置き、S'してすべての単語を'で囲む
+-- 2. 選択して /\v\S+' ですべての単語'にカーソルを置き、S,で、すべての単語を,で区切る
+-- 3. []をつけたあと、up down で複数行にカーソルをつけて、{ と }, をつけて、後は空白を置換(s/\v\s+/ /g)する
+--   1   Alice    alice@example.com    active
+--   2   Bob      bob@example.com      inactive
+--   3   Carol    carol@example.com    active
+local multicursor_namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+vim.keymap.set("n", "<leader><up>", "1Qk", { desc = "上の行にカーソルを追加" })
+vim.keymap.set("n", "<leader><down>", "1Qj", { desc = "下の行にカーソルを追加" })
+vim.keymap.set("x", "/", "zq/", { desc = "選択範囲の一致した所にカーソルを置く" })
+vim.keymap.set("n", "<esc>", function()
+    vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+end, { desc = "マルチカーソルを消す" })
 
 -- abc順で並び替え
 vim.keymap.set("v", "<leader>sa", ":sort<CR>", { noremap = true, silent = true, desc = "選択範囲をabc順で並び替え" })
