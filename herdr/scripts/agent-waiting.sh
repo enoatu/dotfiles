@@ -5,6 +5,7 @@
 # start は、並べる順 (rank) がないと agents の欄の一番下に出るので、すぐに tick を動かす
 # tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、中、なしの順で、同じ中は送信直前、判断待ち、実行待ち、ほか、相手待ちの順
 # tick は、agents の欄に出す名前 (title) も入れ直す。タブの名前が番号のときは herdr が出さないので、claude の会話の名前にする
+#   名前の前には、ワークスペースの名前を10文字までにして付ける
 # tick は、agents の欄の2行目に出す種類 (state_label) も入れ直す。種類がないときは回答作成かそのほかにして、いつも2行目を出す
 #   どれも4文字にして、agents の欄で待たせている時間の頭をそろえる
 # stop は、2行目をすぐに回答作成にするため、裏で tick を動かす
@@ -38,7 +39,7 @@ stop)
 tick)
     now=$(date +%s)
     saved_priority_json=$(cat "$HOME/.local/state/agent-priority.json" 2>/dev/null || echo '{}')
-    "$herdr_bin" api snapshot | jq -r --argjson saved_priority "$saved_priority_json" '(.result.snapshot.tabs | map({key: .tab_id, value: .label}) | from_entries) as $tab_labels | [.. | objects | select(has("agent_status") and has("pane_id") and .agent != null)] | unique_by(.pane_id)[] | [.pane_id, .tab_id, .agent, .agent_status, (.tokens.since // "-"), (.tokens.kind // "-"), (.tokens.background // "-"), (.tokens.rank // "-"), (.tokens.priority // $saved_priority[.agent_session.value // ""] // "-"), (.tokens.priority // "-"), ($tab_labels[.tab_id] as $tab_label | if ($tab_label // "" | test("^[0-9]*$")) then .terminal_title_stripped else $tab_label end | if . == null or . == "" then "-" else . end), (.tokens.title // "-"), (.tokens.state_label // "-")] | @tsv' |
+    "$herdr_bin" api snapshot | jq -r --argjson saved_priority "$saved_priority_json" '(.result.snapshot.tabs | map({key: .tab_id, value: .label}) | from_entries) as $tab_labels | (.result.snapshot.workspaces | map({key: .workspace_id, value: .label}) | from_entries) as $workspace_labels |[.. | objects | select(has("agent_status") and has("pane_id") and .agent != null)] | unique_by(.pane_id)[] | . as $pane | [.pane_id, .tab_id, .agent, .agent_status, (.tokens.since // "-"), (.tokens.kind // "-"), (.tokens.background // "-"), (.tokens.rank // "-"), (.tokens.priority // $saved_priority[.agent_session.value // ""] // "-"), (.tokens.priority // "-"), ($tab_labels[.tab_id] as $tab_label | if ($tab_label // "" | test("^[0-9]*$")) then .terminal_title_stripped else $tab_label end | if . == null or . == "" then "-" else . end | if . == "-" then . else ($workspace_labels[$pane.workspace_id] // "")[0:10] + " | " + . end),(.tokens.title // "-"), (.tokens.state_label // "-")] | @tsv' |
       while IFS="$(printf '\t')" read -r agent_pane_id agent_tab_id agent_name agent_status since kind background rank priority shown_priority title shown_title shown_state_label; do
         if [ "$priority" != - ] && [ "$shown_priority" = - ]; then
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-priority --token priority="$priority" >/dev/null
