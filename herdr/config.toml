@@ -111,10 +111,11 @@ row_gap = 1
 #   タブの名前が番号のときは herdr が出さないので、agent-waiting.sh が入れる名前 (title) を出す
 # タブの名前の前に、prefix+p で付けた仕事の優先度を出す
 # 2行目には、何を待っているか (判断待ち、送信直前) と待たせている時間 (agent-waiting.sh) を出す
-#   相手待ちは、自分が何もしなくてよいので、判断待ちと色を分ける
+#   自分が動くもの (送信直前、判断待ち) は明るく、動かなくてよいもの (実行待ち、相手待ち、作業中、そのほか) は暗くする
+#   待たせている時間は、1時間をこえたらオレンジにする
 # prefix+m で見張っているかも足す
 [ui.sidebar.agents.rows_by_agent]
-claude = [["state_icon", { token = "$priority", bold = true }, { token = "$title", fg = "#f8f8f2", bold = true }, "$monitor"], [{ token = "$kind", fg = "#ff79c6", bold = true, rules = [{ equals = "相手待ち", fg = "#8be9fd" }] }, { token = "$waited", fg = "#f1fa8c" }]]
+claude = [["state_icon", { token = "$priority", bold = true }, { token = "$title", fg = "#f8f8f2", bold = true }, "$monitor"], [{ token = "$state_label", fg = "#6272a4", rules = [{ equals = "送信直前", fg = "#ff5555", bold = true }, { equals = "判断待ち", fg = "#ff79c6", bold = true }, { equals = "相手待ち", fg = "#8be9fd", dim = true }] }, { token = "$waited", fg = "#f1fa8c", rules = [{ contains = "時間", fg = "#ffb86c", bold = true }] }]]
 
 # 通知は herdr 画面内トーストで出す (SSH 先の system 通知は手元に届かないため)
 [ui.toast]

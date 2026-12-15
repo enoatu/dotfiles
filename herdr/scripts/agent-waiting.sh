@@ -5,6 +5,8 @@
 # start は、並べる順 (rank) がないと agents の欄の一番下に出るので、すぐに tick を動かす
 # tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、中、なしの順で、同じ中は送信直前、判断待ち、実行待ち、ほか、相手待ちの順
 # tick は、agents の欄に出す名前 (title) も入れ直す。タブの名前が番号のときは herdr が出さないので、claude の会話の名前にする
+# tick は、agents の欄の2行目に出す種類 (state_label) も入れ直す。種類がないときは作業中かそのほかにして、いつも2行で出す
+# stop は、2行目をすぐに作業中にするため、裏で tick を動かす
 # tick は、claude の画面に still running と出ていれば、裏で動かしているスクリプトを待っているので実行待ちにし、出なくなったら消す
 #   ほかの種類が入っているときは、そちらを残す
 # tick は、herdr を起動し直して消えた優先度を agent-priority.json から戻し、優先度が高で止まって 10 分たったものと、そのあと 30 分ごとに知らせる
@@ -30,12 +32,13 @@ start)
 stop)
     [ -n "$pane_id" ] || exit 0
     "$herdr_bin" pane report-metadata "$pane_id" --source agent-waiting --clear-token since --clear-token waited --clear-token kind --clear-token background >/dev/null
+    "$0" tick >/dev/null 2>&1 &
     ;;
 tick)
     now=$(date +%s)
     saved_priority_json=$(cat "$HOME/.local/state/agent-priority.json" 2>/dev/null || echo '{}')
-    "$herdr_bin" api snapshot | jq -r --argjson saved_priority "$saved_priority_json" '(.result.snapshot.tabs | map({key: .tab_id, value: .label}) | from_entries) as $tab_labels | [.. | objects | select(has("agent_status") and has("pane_id") and .agent != null)] | unique_by(.pane_id)[] | [.pane_id, .tab_id, .agent, .agent_status, (.tokens.since // "-"), (.tokens.kind // "-"), (.tokens.background // "-"), (.tokens.rank // "-"), (.tokens.priority // $saved_priority[.agent_session.value // ""] // "-"), (.tokens.priority // "-"), ($tab_labels[.tab_id] as $tab_label | if ($tab_label // "" | test("^[0-9]*$")) then .terminal_title_stripped else $tab_label end | if . == null or . == "" then "-" else . end), (.tokens.title // "-")] | @tsv' |
-      while IFS="$(printf '\t')" read -r agent_pane_id agent_tab_id agent_name agent_status since kind background rank priority shown_priority title shown_title; do
+    "$herdr_bin" api snapshot | jq -r --argjson saved_priority "$saved_priority_json" '(.result.snapshot.tabs | map({key: .tab_id, value: .label}) | from_entries) as $tab_labels | [.. | objects | select(has("agent_status") and has("pane_id") and .agent != null)] | unique_by(.pane_id)[] | [.pane_id, .tab_id, .agent, .agent_status, (.tokens.since // "-"), (.tokens.kind // "-"), (.tokens.background // "-"), (.tokens.rank // "-"), (.tokens.priority // $saved_priority[.agent_session.value // ""] // "-"), (.tokens.priority // "-"), ($tab_labels[.tab_id] as $tab_label | if ($tab_label // "" | test("^[0-9]*$")) then .terminal_title_stripped else $tab_label end | if . == null or . == "" then "-" else . end), (.tokens.title // "-"), (.tokens.state_label // "-")] | @tsv' |
+      while IFS="$(printf '\t')" read -r agent_pane_id agent_tab_id agent_name agent_status since kind background rank priority shown_priority title shown_title shown_state_label; do
         if [ "$priority" != - ] && [ "$shown_priority" = - ]; then
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-priority --token priority="$priority" >/dev/null
         fi
@@ -86,6 +89,16 @@ tick)
         esac
         if [ "$rank" != "$rank_priority$rank_kind" ]; then
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-waiting --token rank="$rank_priority$rank_kind" >/dev/null
+        fi
+        if [ "$kind" != - ]; then
+            state_label=$kind
+        elif [ "$agent_status" = working ]; then
+            state_label=作業中
+        else
+            state_label=そのほか
+        fi
+        if [ "$state_label" != "$shown_state_label" ]; then
+            "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-waiting --token state_label="$state_label" >/dev/null
         fi
     done
     ;;
