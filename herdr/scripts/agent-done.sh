@@ -1,7 +1,7 @@
 #!/bin/sh
 # agents の欄を、自分を待っている agent だけにして、並べる順 (agent-waiting.sh の rank) と待たせている順 (since) に並べる
 # mark は今のペインに片付けたしるしを付けて agents の欄から隠し、clear はしるしを消して戻す
-# priority は今のペインの仕事の優先度を、なし、高、中、低の順に切りかえる
+# priority は今のペインの仕事の優先度を、なし、高、中の順に切りかえる
 #   Claude の会話の ID ごとに ~/.local/state/agent-priority.json に残し、herdr を起動し直しても agent-waiting.sh が戻す
 # view は絞りこみと並べ方だけを入れ直す。herdr を起動し直すと外れるので、cron で1分ごとに動かす
 # 使い方 agent-done.sh mark|clear|priority|view [ペインの ID]
@@ -24,7 +24,6 @@ elif [ "$1" = priority ]; then
     case $(printf '%s' "$pane_json" | jq -r '.result.pane.tokens.priority // empty') in
     "") next_priority=🔴高 ;;
     🔴高) next_priority=🟡中 ;;
-    🟡中) next_priority=⚪低 ;;
     *) next_priority= ;;
     esac
     mkdir -p "$(dirname "$priority_path")"
