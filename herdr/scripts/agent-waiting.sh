@@ -5,9 +5,10 @@
 # start は、並べる順 (rank) がないと agents の欄の一番下に出るので、すぐに tick を動かす
 # tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、中、なしの順で、同じ中は送信直前、判断待ち、実行待ち、ほか、相手待ちの順
 # tick は、agents の欄に出す名前 (title) も入れ直す。タブの名前が番号のときは herdr が出さないので、claude の会話の名前にする
-#   名前の前には、ワークスペースの名前を10文字までにして付ける
+#   名前の前には、優先度と、ワークスペースの名前を10文字までにして付ける
+#   herdr は値と値の間に · を入れるので、1つの値にまとめる
 # tick は、agents の欄の2行目に出す種類 (state_label) も入れ直す。種類がないときは回答作成かそのほかにして、いつも2行目を出す
-#   どれも4文字にして、agents の欄で待たせている時間の頭をそろえる
+#   どれも4文字にして、後ろに付ける待たせている時間の頭をそろえる
 # stop は、2行目をすぐに回答作成にするため、裏で tick を動かす
 # tick は、claude の画面に still running と出ていれば、裏で動かしているスクリプトを待っているので実行待ちにし、出なくなったら消す
 #   ほかの種類が入っているときは、そちらを残す
@@ -43,6 +44,9 @@ tick)
       while IFS="$(printf '\t')" read -r agent_pane_id agent_tab_id agent_name agent_status since kind background rank priority shown_priority title shown_title shown_state_label; do
         if [ "$priority" != - ] && [ "$shown_priority" = - ]; then
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-priority --token priority="$priority" >/dev/null
+        fi
+        if [ "$title" != - ] && [ "$priority" != - ]; then
+            title="$priority $title"
         fi
         if [ "$title" != - ] && [ "$title" != "$shown_title" ]; then
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-waiting --token title="$title" >/dev/null
@@ -98,6 +102,9 @@ tick)
             state_label=回答作成
         else
             state_label=そのほか
+        fi
+        if [ "$since" != - ]; then
+            state_label="$state_label $waited"
         fi
         if [ "$state_label" != "$shown_state_label" ]; then
             "$herdr_bin" pane report-metadata "$agent_pane_id" --source agent-waiting --token state_label="$state_label" >/dev/null
