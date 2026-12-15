@@ -2,6 +2,7 @@
 # agents の欄に、何を待っているか (判断待ち、送信直前) と、待たせている時間を出す
 # start は待ち始めた時刻と種類を入れ、stop は消し、tick は全部のペインの待たせている時間を入れ直す
 # start で種類 (判断待ち、送信直前) を入れるときは、prefix+d で隠していても agents の欄に戻す
+# start は、並べる順 (rank) がないと agents の欄の一番下に出るので、すぐに tick を動かす
 # tick は、agents の欄を並べる順 (rank) も入れ直す。優先度が高、送信直前、判断待ち、実行待ち、ほか、相手待ちの順で、同じ中は優先度の順
 # tick は、claude の画面に still running と出ていれば、裏で動かしているスクリプトを待っているので実行待ちにし、出なくなったら消す
 #   ほかの種類が入っているときは、そちらを残す
@@ -23,6 +24,7 @@ start)
         "$herdr_bin" pane report-metadata "$pane_id" --source agent-waiting --token kind="$2" --clear-token background >/dev/null
         "$(dirname "$0")/agent-done.sh" clear "$pane_id" >/dev/null
     fi
+    "$0" tick
     ;;
 stop)
     [ -n "$pane_id" ] || exit 0
