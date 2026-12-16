@@ -64,7 +64,7 @@ key = "prefix+y"
 type = "shell"
 command = 'flag=/tmp/claude_ntfy_enabled; if [ -f "$flag" ]; then rm -f "$flag"; herdr notification show "ntfy OFF" --sound none; else : > "$flag"; herdr notification show "ntfy ON" --sound none; fi'
 
-# tmux の prefix+W にあたる 選んだペインを見張り、条件を満たしたら herdr に通知する
+# tmux の prefix+W にあたる 選んだペインを見張り、条件を満たしたら herdr と ntfy に通知する
 [[keys.command]]
 key = "prefix+m"
 type = "popup"
