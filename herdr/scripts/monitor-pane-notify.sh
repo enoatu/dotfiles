@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# ペインの画面を claude に見せて条件を満たしたか判定し、満たしたら herdr と ntfy に通知して止まる
+# ペインの画面を claude に見せて条件を満たしたか判定し、満たしたら herdr に通知して止まる
+# herdr の通知は、Nagi SSH をつないでいればスマホにも出る
 # 引数なしで呼ぶと popup の操作画面、monitor <ペイン> <条件> で監視ループ本体になる
 set -eu
 
@@ -11,8 +12,6 @@ readonly MODE=${1:-popup}
 readonly CHECK_INTERVAL_SEC=10
 readonly LIMIT_MIN_DEFAULT=30
 readonly DONE_COUNT_TO_FINISH=2
-# 通知先の名前を知っていれば誰でも読めるので、名前は git に入れずマシンに置く
-readonly NTFY_TOPIC_FILE="$HOME/.config/ntfy/topic"
 readonly CONDITION_DEFAULT='処理が終わってプロンプトに戻ったか、結果が出て入力待ちになった'
 readonly METADATA_SOURCE=monitor-pane-notify
 
@@ -176,12 +175,6 @@ $screen" --model haiku 2>/dev/null) || {
 
 notify() {
     herdr notification show "$1" --body "$2" --sound done >/dev/null 2>&1 || true
-
-    [ -f "$NTFY_TOPIC_FILE" ] || return 0
-    curl -fsS -m 5 \
-      -H "Title: $1" \
-      -d "$2" \
-      "https://ntfy.sh/$(cat "$NTFY_TOPIC_FILE")" >/dev/null 2>&1 || true
 }
 
 remove_own_state() {
