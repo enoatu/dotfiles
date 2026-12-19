@@ -78,8 +78,8 @@ key = "prefix+d"
 type = "shell"
 command = "~/dotfiles/herdr/scripts/agent-done.sh mark"
 
-# 今のペインの agent の仕事の優先度を、なし、高、中の順に切りかえる
-# agents の欄は高、中、なしの順に並び、高は相手待ちでも出し続け、止まって 10 分たつと知らせる (agent-waiting.sh)
+# 今のペインの agent の仕事の優先度を、自動、高、中の順に切りかえる
+# agents の欄はユーザーが答えるものを上にして、その中を高、中、なし、低の順に並べ、高は相手待ちでも出し続け、止まって 10 分たつと知らせる (agent-waiting.sh)
 [[keys.command]]
 key = "prefix+p"
 type = "shell"

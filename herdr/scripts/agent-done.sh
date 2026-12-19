@@ -1,8 +1,8 @@
 #!/bin/sh
 # agents の欄を、自分を待っている agent だけにして、並べる順 (agent-waiting.sh の rank) と待たせている順 (since) に並べる
 # mark は今のペインに片付けたしるしを付けて agents の欄から隠し、clear はしるしを消して戻す
-# priority は今のペインの仕事の優先度を、なし、高、中の順に切りかえる
-#   Claude の会話の ID ごとに ~/.local/state/agent-priority.json に残し、herdr を起動し直しても agent-waiting.sh が戻す
+# priority は今のペインの仕事の優先度を、自動、高、中の順に切りかえる
+#   Claude の会話の ID ごとに ~/.local/state/agent-priority.json に残し、agent-waiting.sh が自動で決めた優先度より先に使う
 # view は絞りこみと並べ方だけを入れ直す。herdr を起動し直すと外れるので、cron で1分ごとに動かす
 #   herdr の socket が前に入れたときより新しいときだけ入れ直し、ユーザーが切りかえた表示を戻さない
 # 使い方 agent-done.sh mark|clear|priority|view [ペインの ID]
@@ -25,22 +25,16 @@ elif [ "$1" = clear ]; then
     "$herdr_bin" pane report-metadata "$pane_id" --source agent-done --clear-token done >/dev/null
 elif [ "$1" = priority ]; then
     [ -n "$pane_id" ] || exit 0
-    pane_json=$("$herdr_bin" pane get "$pane_id")
-    session_id=$(printf '%s' "$pane_json" | jq -r '.result.pane.agent_session.value // empty')
+    session_id=$("$herdr_bin" pane get "$pane_id" | jq -r '.result.pane.agent_session.value // empty')
     [ -n "$session_id" ] || exit 0
-    case $(printf '%s' "$pane_json" | jq -r '.result.pane.tokens.priority // empty') in
+    mkdir -p "$(dirname "$priority_path")"
+    [ -f "$priority_path" ] || echo '{}' > "$priority_path"
+    case $(jq -r --arg session_id "$session_id" '.[$session_id] // empty' "$priority_path") in
     "") next_priority=🔴高 ;;
     🔴高) next_priority=🟡中 ;;
     *) next_priority= ;;
     esac
-    mkdir -p "$(dirname "$priority_path")"
-    [ -f "$priority_path" ] || echo '{}' > "$priority_path"
     jq --arg session_id "$session_id" --arg priority "$next_priority" 'if $priority == "" then del(.[$session_id]) else .[$session_id] = $priority end' "$priority_path" > "$priority_path.tmp" && mv "$priority_path.tmp" "$priority_path"
-    if [ -n "$next_priority" ]; then
-        "$herdr_bin" pane report-metadata "$pane_id" --source agent-priority --token priority="$next_priority" >/dev/null
-    else
-        "$herdr_bin" pane report-metadata "$pane_id" --source agent-priority --clear-token priority >/dev/null
-    fi
     "$(dirname "$0")/agent-waiting.sh" tick
 fi
 
