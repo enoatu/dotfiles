@@ -8,8 +8,7 @@ WORKDIR /root
 # 1. default
 # 2. mise: curl git
 # 3. locales (for nvim), language-pack-jaがないとnvimが動かない
-# 4. tmux あったら嬉しい
-# 5. build-essential coc-snippets が pythonを使用していて、pythonのビルドのために必要
+# 4. build-essential coc-snippets が pythonを使用していて、pythonのビルドのために必要
 
 ## -----need sudo-------
 RUN \
@@ -17,7 +16,6 @@ RUN \
     apt-get install -y zsh tar \
     curl git \
     locales \
-    tmux \
     build-essential && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*

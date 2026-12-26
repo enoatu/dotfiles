@@ -1,5 +1,5 @@
 onboarding = false
-# herdr 設定 tmux の操作感にそろえる
+# herdr 設定
 # 配置先 ~/.config/herdr/config.toml
 
 [keys]
@@ -25,10 +25,10 @@ resize_mode = "prefix+r"
 navigate_workspace_up = "k"
 navigate_workspace_down = "j"
 
-# ワークスペース名変更 tmux の prefix+, にそろえる
+# ワークスペース名変更
 rename_workspace = "prefix+comma"
 
-# tmux の prefix+n にそろえる 右に分割して claude を起動する
+# 右に分割して claude を起動する
 next_tab = ""
 new_tab = ""
 [[keys.command]]
@@ -46,19 +46,19 @@ key = "prefix+minus"
 type = "shell"
 command = "~/dotfiles/herdr/scripts/split-pane.sh down"
 
-# tmux の prefix+c にそろえる プロジェクトのルートで新しいタブを開く
+# プロジェクトのルートで新しいタブを開く
 [[keys.command]]
 key = "prefix+c"
 type = "shell"
 command = "~/dotfiles/herdr/scripts/new-tab.sh"
 
-# tmux の prefix+f にそろえる 右に分割して今の会話を fork した claude を起動する
+# 右に分割して今の会話を fork した claude を起動する
 [[keys.command]]
 key = "prefix+f"
 type = "shell"
 command = "~/dotfiles/herdr/scripts/claude-fork.sh"
 
-# tmux の prefix+W にあたる 選んだペインを見張り、条件を満たしたら herdr と ntfy に通知する
+# 選んだペインを見張り、条件を満たしたら herdr と ntfy に通知する
 [[keys.command]]
 key = "prefix+m"
 type = "popup"

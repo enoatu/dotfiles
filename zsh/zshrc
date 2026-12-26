@@ -87,16 +87,7 @@ alias docker-compose='docker compose'
 alias dc='docker compose'
 alias dcl='docker compose logs -f --tail=3000'
 
-alias t='tmux attach'
 alias vim='nvim'
-ta() {
-  local session_name=$1
-  if [ -z "$session_name" ]; then
-    tmux attach || tmux new-session
-    return
-  fi
-  tmux attach -t "$session_name" 2>/dev/null || tmux new-session -s "$session_name"
-}
 # ssh 再ログインでエージェント転送のソケットが変わるので、固定パスに貼り直して古いペインからも使えるようにする
 # herdr のペインで貼り直すと herdr のリンクとおたがいを指して鍵に届かなくなるので、herdr に選ばせる
 if [[ "$SSH_AUTH_SOCK" != */herdr.sock.agent ]]; then
@@ -215,10 +206,6 @@ alias zmv='noglob zmv -W'
 
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
 
-## tmux ログイン時起動
-#[[ $- != *i* ]] && return
-#[[ -z "$TMUX" ]] && exec tmux
-
 # python rye
 # [ -s "$HOME/.rye/env" ] && source "$HOME/.rye/env"
 # export PYTHONPATH=$HOME/.rye/tools/pip/lib/python3.12/site-packages:$PYTHONPATH
@@ -234,16 +221,16 @@ fcd() {
 }
 
 sg() {
-### sg: サブモジュールごとにコマンドを並列実行。herdr の中なら herdr のペイン、それ以外は tmux で開く
+### sg: サブモジュールごとにコマンドを並列実行。herdr のペインで開く
+  if [ -z "$HERDR_ENV" ]; then
+    echo "herdr の中で実行してください" >&2
+    return 1
+  fi
   local submodule_commands=()
   local submodule_dir
   for submodule_dir in $(git submodule foreach -q sh -c pwd); do
     submodule_commands+=("cd $submodule_dir && $*")
   done
-  if [ -z "$HERDR_ENV" ]; then
-    ~/dotfiles/bin/parallel_tmux_exec.sh $submodule_commands
-    return
-  fi
   local pane_command
   local pane_id
   for pane_command in $submodule_commands; do

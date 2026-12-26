@@ -30,7 +30,6 @@
   - ~/.zshrc.local と neovim/lua/env.lua に書く
   - env.lua はないときだけ neovim/lua/env.lua.sample からコピーされる
 - macOS と Linux の両方で使う
-  - 違いは tmux/tmux.conf.tmpl のように mise の template で分ける
   - Mac の設定(トラックパッドの速さ、Dock など)は bin/mac_setup.sh に書き、full で入れるときに Mac だけで実行する
 - ツールとリンクは mise でそろえる
   - ツールは mise/tools.toml、リンクは mise/dotfiles.toml に書く
