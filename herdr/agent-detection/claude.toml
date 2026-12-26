@@ -263,5 +263,4 @@ not = [
   { contains = ["do you want to allow this connection?"] },
   { contains = ["tab to amend"] },
   { contains = ["ctrl+e to explain"] },
-  { line_regex = ['·\s+\d+\s+shells?\s+·'] },
 ]
