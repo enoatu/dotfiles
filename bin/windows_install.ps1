@@ -37,7 +37,16 @@ Set-ItemProperty $policy_key AUOptions 2 -Type DWord
 # WSL の Debian を入れ、何もつながっていなくても止まらないようにする
 wsl --install -d Debian --no-launch
 wsl --set-default Debian
-"[general]`r`ninstanceIdleTimeout=-1" | Set-Content "$env:USERPROFILE\.wslconfig" -Encoding ascii
+# メモリは、使った分だけ Windows から借りる。32GB のうち 4GB は Windows に残す
+# スワップはメモリが足りないときだけ使い、ファイルの一覧は長くメモリに残す
+@(
+  '[general]'
+  'instanceIdleTimeout=-1'
+  '[wsl2]'
+  'memory=28GB'
+  'swap=16GB'
+  'kernelCommandLine=sysctl.vm.swappiness=10 sysctl.vm.page-cluster=0 sysctl.vm.vfs_cache_pressure=50 sysctl.fs.inotify.max_user_instances=1024'
+) | Set-Content "$env:USERPROFILE\.wslconfig" -Encoding ascii
 
 # ログインしたときに Debian を起動する
 $user = "$env:COMPUTERNAME\$env:USERNAME"
