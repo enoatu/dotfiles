@@ -54,6 +54,14 @@ $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RestartCount 5 -RestartInterval (New-TimeSpan -Minutes 1)
 Register-ScheduledTask -TaskName 'Start Debian' -Action $action -Trigger $trigger -Principal $principal -Settings $settings
 
+# GPU を使う Godot と Blender を入れる。Blender は winget だと管理者の権限が要るので、公式の zip を使う
+winget install --id GodotEngine.GodotEngine --version 4.8 --scope user --accept-source-agreements --accept-package-agreements --disable-interactivity
+$blender_zip = "$env:TEMP\blender.zip"
+curl.exe -fsSL https://download.blender.org/release/Blender5.0/blender-5.0.1-windows-x64.zip -o $blender_zip
+if ((Get-FileHash $blender_zip).Hash -ne '921d77f6c505a35b2c2f6e67d4ad1c10b72418338ba0e0d3ea7f582a5e5fe46e') { throw 'Blender の zip の中身が公式と違う' }
+Expand-Archive $blender_zip "$env:LOCALAPPDATA\Programs" -Force
+Remove-Item $blender_zip
+
 # 自動ログインの道具。画面で開き、パスワードを入れて Enable を押す
 Invoke-WebRequest https://live.sysinternals.com/Autologon64.exe -OutFile "$env:PUBLIC\Desktop\Autologon64.exe"
 
