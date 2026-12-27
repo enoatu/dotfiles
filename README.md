@@ -31,6 +31,9 @@
   - env.lua はないときだけ neovim/lua/env.lua.sample からコピーされる
 - macOS と Linux の両方で使う
   - Mac の設定(トラックパッドの速さ、Dock など)は bin/mac_setup.sh に書き、full で入れるときに Mac だけで実行する
+  - WSL の Debian をサーバーにするときに入れた物と変えた設定は、次の2つに書く
+    - Windows は bin/windows_install.ps1
+    - Debian の root で入れる物は bin/windows_debian_install.sh
 - ツールとリンクは mise でそろえる
   - ツールは mise/tools.toml、リンクは mise/dotfiles.toml に書く
 - 入れる量を2つから選べる
