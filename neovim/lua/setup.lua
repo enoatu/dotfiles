@@ -599,11 +599,11 @@ require("lazy").setup({
             "neoclide/coc.nvim",
             -- 最新版だとcoc-tsserverが動かない
             commit = "fab97c7db68f24e5cc3c1cf753d3bd1819beef8f",
-            build = "yarn install --frozen-lockfile",
+            build = "yarn install --frozen-lockfile --ignore-engines",
             lazy = false,
             init = function()
-                -- coc.nvim は mise の node 22 で動いていたので、ふだん使う node を上げても 22 のままにする
-                local coc_node_bin = vim.fn.expand("~/.local/share/mise/installs/node/22.10.0/bin/node")
+                -- プロジェクトの古い node で動かないように、ふだん使う mise の node 24 に固定する
+                local coc_node_bin = vim.fn.expand("~/.local/share/mise/installs/node/24.24.0/bin/node")
                 if vim.fn.executable(coc_node_bin) == 1 then
                     vim.g.coc_node_path = coc_node_bin
                 end
