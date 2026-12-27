@@ -81,7 +81,7 @@ require("lazy").setup({
             dependencies = {
                 "nvim-lua/plenary.nvim",
                 "nvim-tree/nvim-web-devicons", -- not strictly required, but recommended
-                "MunifTanjim/nui.nvim",
+                { "MunifTanjim/nui.nvim", version = false },
             },
             config = function()
                 -- ディレクトリを飛ばして次/前のファイルへ移動する
@@ -815,6 +815,7 @@ require("lazy").setup({
         },
         { -- ダイヤルを回すように値を変更
             "monaqa/dial.nvim",
+            version = false,
             keys = {
                 { "<C-a>", "<Plug>(dial-increment)", mode = { "n", "v" } },
                 { "<C-x>", "<Plug>(dial-decrement)", mode = { "n", "v" } },
