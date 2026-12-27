@@ -33,6 +33,7 @@
   - Mac の設定(トラックパッドの速さ、Dock など)は bin/mac_setup.sh に書き、full で入れるときに Mac だけで実行する
   - WSL の Debian をサーバーにするときに入れた物と変えた設定は、次の2つに書く
     - Windows は bin/windows_install.ps1
+      - 更新を当てて止め直すときは bin/windows_update.sh
     - Debian の root で入れる物は bin/windows_debian_install.sh
 - ツールとリンクは mise でそろえる
   - ツールは mise/tools.toml、リンクは mise/dotfiles.toml に書く

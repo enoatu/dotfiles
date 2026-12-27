@@ -1,6 +1,6 @@
 # Windows を、WSL の Debian が常に動くサーバーにするために、入れた物と変えた設定をまとめる
 # 管理者の PowerShell 7 で動かす
-# 使い方 windows_install.ps1 <公開鍵のファイル>
+# 使い方 windows_install.ps1 <公開鍵のファイル>。同じフォルダーに windows_update.ps1 も置く
 param([Parameter(Mandatory)][string]$PublicKeyFile)
 $ErrorActionPreference = 'Stop'
 
@@ -25,15 +25,8 @@ Restart-Service sshd
 powercfg /change standby-timeout-ac 0
 powercfg /change hibernate-timeout-ac 0
 
-# 更新を35日止める。期限が切れる前に、更新を当ててから止め直す
-$settings_key = 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
-$start_time = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-$end_time = (Get-Date).AddDays(35).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-foreach ($kind in 'Updates', 'FeatureUpdates', 'QualityUpdates') {
-  Set-ItemProperty $settings_key "Pause${kind}StartTime" $start_time
-  Set-ItemProperty $settings_key "Pause${kind}EndTime" $end_time
-}
-Set-ItemProperty $settings_key PauseUpdatesExpiryTime $end_time
+# 更新を35日止める。期限が切れる前に、windows_update.sh で更新を当ててから止め直す
+& "$PSScriptRoot\windows_update.ps1" pause
 
 # 更新で勝手に再起動しない
 $policy_key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
