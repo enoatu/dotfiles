@@ -63,8 +63,6 @@ alias gf="git for-each-ref --sort=committerdate refs/heads/ --format='%(HEAD) %(
 #alias c='cdr'
 # historyに日付を表示
 alias h='fc -lt '%F %T' 1'
-alias cp='cp -i'
-alias rm='rm -i'
 #alias ..='c ../'
 alias diff='diff -U1'
 alias exsh='exec $SHELL -l'
